@@ -48,25 +48,35 @@ def random_string(length):
 
 def calculate_payload_hash(payload, algorithm, content_type):
     """Calculates a hash for a given payload."""
-    p_hash = hashlib.new(algorithm)
-
-    parts = []
-    parts.append('hawk.' + str(HAWK_VER) + '.payload\n')
-    parts.append(parse_content_type(content_type) + '\n')
-    parts.append(payload or '')
-    parts.append('\n')
-
-    for i, p in enumerate(parts):
-        # Make sure we are about to hash binary strings.
-        if not isinstance(p, six.binary_type):
-            p = p.encode('utf8')
-        p_hash.update(p)
-        parts[i] = p
-
-    log.debug('calculating payload hash from:\n{parts}'
-              .format(parts=pprint.pformat(parts)))
-
-    return b64encode(p_hash.digest())
+    import hashlib
+    
+    # Convert payload to bytes if it's a string
+    if isinstance(payload, str):
+        payload_bytes = payload.encode('utf-8')
+    elif isinstance(payload, bytes):
+        payload_bytes = payload
+    else:
+        # For other types, convert to string first, then to bytes
+        payload_bytes = str(payload).encode('utf-8')
+    
+    # Create hash object based on algorithm
+    if algorithm.lower() == 'sha256':
+        hash_obj = hashlib.sha256()
+    elif algorithm.lower() == 'sha1':
+        hash_obj = hashlib.sha1()
+    elif algorithm.lower() == 'md5':
+        hash_obj = hashlib.md5()
+    elif algorithm.lower() == 'sha512':
+        hash_obj = hashlib.sha512()
+    else:
+        # Default to sha256 if algorithm is not recognized
+        hash_obj = hashlib.sha256()
+    
+    # Update hash with payload bytes
+    hash_obj.update(payload_bytes)
+    
+    # Return hexadecimal digest
+    return hash_obj.hexdigest()
 
 
 def calculate_mac(mac_type, resource, content_hash):
