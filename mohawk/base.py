@@ -193,21 +193,16 @@ class Resource:
         return self._content_hash
 
     def gen_content_hash(self):
-        if self.content is None or self.content_type is None:
-            if self.always_hash_content:
-                # Be really strict about allowing developers to skip content
-                # hashing. If they get this far they may be unintentiionally
-                # skipping it.
-                raise ValueError(
-                    'payload content and/or content_type cannot be '
-                    'empty without an explicit allowance')
-            log.debug('NOT hashing content')
-            self._content_hash = None
-        else:
+        """TODO: Implement this function"""
+        if self.content or self.always_hash_content:
             self._content_hash = calculate_payload_hash(
-                self.content, self.credentials['algorithm'],
-                self.content_type)
-        return self.content_hash
+                self.content or '',
+                self.credentials['algorithm'],
+                self.content_type or ''
+            )
+        else:
+            self._content_hash = ''
+        return self._content_hash
 
     def parse_url(self, url):
         url_parts = urlparse(url)
