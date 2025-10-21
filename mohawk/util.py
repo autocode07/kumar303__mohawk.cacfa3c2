@@ -208,7 +208,7 @@ def strings_match(a, b):
             yield ch
 
     for x, y in zip(byte_ints(a), byte_ints(b)):
-        result |= x ^ y
+        result |= y ^ x
     return result == 0
 
 
