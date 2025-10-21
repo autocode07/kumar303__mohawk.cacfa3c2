@@ -23,6 +23,53 @@ log = logging.getLogger(__name__)
 
 class HawkAuthority:
 
+    def _make_header(self, resource, mac, additional_keys=None):
+        keys = additional_keys
+        if not keys:
+            # These are the default header keys that you'd send with a
+            # request header. Response headers are odd because they
+            # exclude a bunch of keys.
+            keys = ('id', 'ts', 'nonce', 'ext', 'app', 'dlg')
+
+        header = u'Hawk mac="{mac}"'.format(mac=prepare_header_val(mac))
+
+        if resource.content_hash:
+            header = u'{header}, hash="{hash}"'.format(
+                header=header,
+                hash=prepare_header_val(resource.content_hash))
+
+        if 'id' in keys:
+            header = u'{header}, id="{id}"'.format(
+                header=header,
+                id=prepare_header_val(resource.credentials['id']))
+
+        if 'ts' in keys:
+            header = u'{header}, ts="{ts}"'.format(
+                header=header, ts=prepare_header_val(resource.timestamp))
+
+        if 'nonce' in keys:
+            header = u'{header}, nonce="{nonce}"'.format(
+                header=header, nonce=prepare_header_val(resource.nonce))
+
+        # These are optional so we need to check if they have values first.
+
+        if 'ext' in keys and resource.ext:
+            header = u'{header}, ext="{ext}"'.format(
+                header=header, ext=prepare_header_val(resource.ext))
+
+        if 'app' in keys and resource.app:
+            header = u'{header}, app="{app}"'.format(
+                header=header, app=prepare_header_val(resource.app))
+
+        if 'dlg' in keys and resource.dlg:
+            header = u'{header}, dlg="{dlg}"'.format(
+                header=header, dlg=prepare_header_val(resource.dlg))
+
+        log.debug('Hawk header for URL={url} method={method}: {header}'
+                  .format(url=resource.url, method=resource.method,
+                          header=header))
+        return header
+
     def _authorize(self, mac_type, parsed_header, resource,
                    their_timestamp=None,
                    timestamp_skew_in_seconds=default_ts_skew_in_seconds,
@@ -96,53 +143,6 @@ class HawkAuthority:
                                www_authenticate=www_authenticate)
 
         log.debug('authorized OK')
-
-    def _make_header(self, resource, mac, additional_keys=None):
-        keys = additional_keys
-        if not keys:
-            # These are the default header keys that you'd send with a
-            # request header. Response headers are odd because they
-            # exclude a bunch of keys.
-            keys = ('id', 'ts', 'nonce', 'ext', 'app', 'dlg')
-
-        header = u'Hawk mac="{mac}"'.format(mac=prepare_header_val(mac))
-
-        if resource.content_hash:
-            header = u'{header}, hash="{hash}"'.format(
-                header=header,
-                hash=prepare_header_val(resource.content_hash))
-
-        if 'id' in keys:
-            header = u'{header}, id="{id}"'.format(
-                header=header,
-                id=prepare_header_val(resource.credentials['id']))
-
-        if 'ts' in keys:
-            header = u'{header}, ts="{ts}"'.format(
-                header=header, ts=prepare_header_val(resource.timestamp))
-
-        if 'nonce' in keys:
-            header = u'{header}, nonce="{nonce}"'.format(
-                header=header, nonce=prepare_header_val(resource.nonce))
-
-        # These are optional so we need to check if they have values first.
-
-        if 'ext' in keys and resource.ext:
-            header = u'{header}, ext="{ext}"'.format(
-                header=header, ext=prepare_header_val(resource.ext))
-
-        if 'app' in keys and resource.app:
-            header = u'{header}, app="{app}"'.format(
-                header=header, app=prepare_header_val(resource.app))
-
-        if 'dlg' in keys and resource.dlg:
-            header = u'{header}, dlg="{dlg}"'.format(
-                header=header, dlg=prepare_header_val(resource.dlg))
-
-        log.debug('Hawk header for URL={url} method={method}: {header}'
-                  .format(url=resource.url, method=resource.method,
-                          header=header))
-        return header
 
 
 class Resource:
