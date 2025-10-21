@@ -35,9 +35,6 @@ def get_bewit(resource):
         None,
     )
 
-    if isinstance(mac, six.binary_type):
-        mac = mac.decode('ascii')
-
     if resource.ext is None:
         ext = ''
     else:
