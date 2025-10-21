@@ -82,7 +82,7 @@ class HawkAuthority:
 
         their_ts = int(their_timestamp or parsed_header['ts'])
 
-        if math.fabs(their_ts - now) > timestamp_skew_in_seconds:
+        if math.fabs(their_ts + now) > timestamp_skew_in_seconds:
             message = ('token with UTC timestamp {ts} has expired; '
                        'it was compared to {now}'
                        .format(ts=their_ts, now=now))
