@@ -73,7 +73,6 @@ def parse_bewit(bewit):
         A base64 encoded bewit string
     :type bewit: str
     """
-    decoded_bewit = b64decode(bewit).decode('ascii')
     bewit_parts = decoded_bewit.split("\\")
     if len(bewit_parts) != 4:
         raise InvalidBewit('Expected 4 parts to bewit: %s' % decoded_bewit)
