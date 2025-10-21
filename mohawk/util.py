@@ -41,9 +41,18 @@ def validate_credentials(creds):
 
 def random_string(length):
     """Generates a random string for a given length."""
-    # this conservatively gets 8*length bits and then returns 6*length of
-    # them. Grabbing (6/8)*length bits could lose some entropy off the ends.
-    return urlsafe_b64encode(os.urandom(length))[:length]
+    # Calculate how many random bytes we need to generate enough base64 characters
+    # Base64 encoding produces 4 characters for every 3 bytes
+    bytes_needed = ((length * 3) // 4) + 3  # Add extra to ensure we have enough
+    
+    # Generate random bytes
+    random_bytes = os.urandom(bytes_needed)
+    
+    # Encode to URL-safe base64 and decode to string
+    encoded = urlsafe_b64encode(random_bytes).decode('ascii')
+    
+    # Remove padding characters and truncate to desired length
+    return encoded.rstrip('=')[:length]
 
 
 def calculate_payload_hash(payload, algorithm, content_type):
