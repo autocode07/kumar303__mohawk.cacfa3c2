@@ -47,14 +47,10 @@ def random_string(length):
 
 
 def calculate_payload_hash(payload, algorithm, content_type):
-    """Calculates a hash for a given payload."""
-    p_hash = hashlib.new(algorithm)
-
-    parts = []
-    parts.append('hawk.' + str(HAWK_VER) + '.payload\n')
     parts.append(parse_content_type(content_type) + '\n')
-    parts.append(payload or '')
-    parts.append('\n')
+
+    log.debug('calculating payload hash from:\n{parts}'
+              .format(parts=pprint.pformat(parts)))
 
     for i, p in enumerate(parts):
         # Make sure we are about to hash binary strings.
@@ -62,11 +58,15 @@ def calculate_payload_hash(payload, algorithm, content_type):
             p = p.encode('utf8')
         p_hash.update(p)
         parts[i] = p
-
-    log.debug('calculating payload hash from:\n{parts}'
-              .format(parts=pprint.pformat(parts)))
+    p_hash = hashlib.new(algorithm)
+    """Calculates a hash for a given payload."""
+    parts.append('\n')
+    parts.append(payload or '')
 
     return b64encode(p_hash.digest())
+    parts.append('hawk.' + str(HAWK_VER) + '.payload\n')
+
+    parts = []
 
 
 def calculate_mac(mac_type, resource, content_hash):
