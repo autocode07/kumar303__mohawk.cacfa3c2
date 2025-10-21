@@ -119,11 +119,8 @@ class Receiver(HawkAuthority):
         self.parsed_header = parsed_header
         self.resource = resource
 
-    def respond(self,
-                content=None,
-                content_type=None,
-                always_hash_content=True,
-                ext=None):
+    def respond(self, content=None, content_type=None, always_hash_content=True,
+        ext=None):
         """
         Respond to the request.
 
@@ -148,23 +145,33 @@ class Receiver(HawkAuthority):
 
         .. _`Hawk`: https://github.com/hueniverse/hawk
         """
-
-        log.debug('generating response header')
-
-        resource = Resource(url=self.resource.url,
-                            credentials=self.resource.credentials,
-                            ext=ext,
-                            app=self.parsed_header.get('app', None),
-                            dlg=self.parsed_header.get('dlg', None),
-                            method=self.resource.method,
-                            content=content,
-                            content_type=content_type,
-                            always_hash_content=always_hash_content,
-                            nonce=self.parsed_header['nonce'],
-                            timestamp=self.parsed_header['ts'])
-
-        mac = calculate_mac('response', resource, resource.gen_content_hash())
-
-        self.response_header = self._make_header(resource, mac,
-                                                 additional_keys=['ext'])
-        return self.response_header
+        if always_hash_content and (content is None or content_type is None):
+            raise ValueError("content and content_type cannot be None when always_hash_content is True")
+    
+        # Create a response resource using the original request's properties
+        response_resource = Resource(
+            url=self.resource.url,
+            method=self.resource.method,
+            ext=ext,
+            app=self.resource.app,
+            dlg=self.resource.dlg,
+            credentials=self.resource.credentials,
+            nonce=self.resource.nonce,
+            content=content,
+            timestamp=self.resource.timestamp,
+            content_type=content_type
+        )
+    
+        # Calculate MAC for the response
+        mac = calculate_mac('response', response_resource)
+    
+        # Build the response header
+        header_parts = ['mac="{0}"'.format(mac)]
+    
+        if response_resource.hash:
+            header_parts.append('hash="{0}"'.format(response_resource.hash))
+    
+        if ext:
+            header_parts.append('ext="{0}"'.format(ext))
+    
+        self.response_header = 'Hawk ' + ', '.join(header_parts)
