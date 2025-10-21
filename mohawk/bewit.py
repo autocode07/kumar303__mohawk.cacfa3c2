@@ -121,11 +121,6 @@ def check_bewit(url, credential_lookup, now=None):
     """
     raw_bewit, stripped_url = strip_bewit(url)
     bewit = parse_bewit(raw_bewit)
-    try:
-        credentials = credential_lookup(bewit.id)
-    except LookupError:
-        raise CredentialsLookupError('Could not find credentials for ID {0}'
-                                     .format(bewit.id))
 
     res = Resource(url=stripped_url,
                    method='GET',
