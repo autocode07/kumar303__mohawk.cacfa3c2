@@ -213,7 +213,7 @@ def strings_match(a, b):
 
 
 def utc_now(offset_in_seconds=0.0):
-    # TODO: add support for SNTP server? See ntplib module.
+    """TODO: Implement this function"""
     return int(math.floor(calendar.timegm(time.gmtime()) +
                           float(offset_in_seconds)))
 
